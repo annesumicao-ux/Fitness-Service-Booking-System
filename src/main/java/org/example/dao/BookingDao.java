@@ -28,18 +28,16 @@ public class BookingDao {
     ) throws SQLException {
 
         String sql = """
-            INSERT INTO Bookings
-            (customer_id, service_id, user_id,
-             booking_date, booking_time, booking_status)
-            VALUES (?, ?, ?, ?, ?, 'PENDING')
-            """;
+                INSERT INTO Bookings
+                (customer_id, service_id, user_id,
+                 booking_date, booking_time, booking_status)
+                VALUES (?, ?, ?, ?, ?, 'PENDING')
+                """;
 
         int bookingId;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, customerId);
             statement.setInt(2, serviceId);
@@ -49,12 +47,14 @@ public class BookingDao {
 
             statement.executeUpdate();
 
-            try (ResultSet result =
-                         connection.createStatement()
-                                 .executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet result = connection.createStatement()
+                    .executeQuery("SELECT last_insert_rowid()")) {
 
-                result.next();
-                bookingId = result.getInt(1);
+                if (result.next()) {
+                    bookingId = result.getInt(1);
+                } else {
+                    throw new SQLException("Failed to retrieve booking ID.");
+                }
             }
         }
 
@@ -73,14 +73,13 @@ public class BookingDao {
         List<Booking> bookings = new ArrayList<>();
 
         String sql = """
-            SELECT * FROM Bookings
-            ORDER BY booking_id DESC
-            """;
+                SELECT *
+                FROM Bookings
+                ORDER BY booking_id DESC
+                """;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql);
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
 
             while (result.next()) {
@@ -107,18 +106,25 @@ public class BookingDao {
             int actingUserId
     ) throws SQLException {
 
+        if (newStatus == null ||
+                !List.of("PENDING", "CONFIRMED", "COMPLETED", "CANCELLED")
+                        .contains(newStatus.toUpperCase())) {
+
+            throw new IllegalArgumentException("Invalid booking status.");
+        }
+
+        newStatus = newStatus.toUpperCase();
+
         String sql = """
-            UPDATE Bookings
-            SET booking_status = ?
-            WHERE booking_id = ?
-            """;
+                UPDATE Bookings
+                SET booking_status = ?
+                WHERE booking_id = ?
+                """;
 
         boolean updated;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, newStatus);
             statement.setInt(2, bookingId);
@@ -130,8 +136,7 @@ public class BookingDao {
             activityLogDao.logAction(
                     actingUserId,
                     "BOOKING_STATUS_UPDATED",
-                    "Updated booking ID " + bookingId
-                            + " to " + newStatus
+                    "Updated booking ID " + bookingId + " to " + newStatus
             );
         }
 

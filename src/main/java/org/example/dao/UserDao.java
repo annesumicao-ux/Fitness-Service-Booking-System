@@ -1,3 +1,4 @@
+
 package org.example.dao;
 
 import org.example.model.User;
@@ -25,8 +26,7 @@ public class UserDao {
                 VALUES (?, ?, ?, 'PENDING')
                 """;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
+        try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
@@ -55,8 +55,7 @@ public class UserDao {
                   AND status = 'APPROVED'
                 """;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
+        try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
@@ -96,8 +95,7 @@ public class UserDao {
                 ORDER BY id
                 """;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
+        try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
@@ -133,8 +131,7 @@ public class UserDao {
                 ORDER BY id
                 """;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
+        try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
@@ -169,8 +166,7 @@ public class UserDao {
                   AND status = 'PENDING'
                 """;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
+        try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
@@ -221,8 +217,7 @@ public class UserDao {
         String role = newRole.trim().toUpperCase();
         String status = newStatus.trim().toUpperCase();
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
+        try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
@@ -269,8 +264,7 @@ public class UserDao {
                 WHERE username = ?
                 """;
 
-        try (Connection connection =
-                     DatabaseConnection.getConnection();
+        try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
@@ -296,5 +290,52 @@ public class UserDao {
         }
 
         return null;
+    }
+
+    // 8. Delete user account and record activity
+    public boolean deleteUser(int userId, int adminId) {
+
+        if (userId <= 0 || userId == adminId) {
+            System.out.println(
+                    "Invalid user ID or restricted account."
+            );
+            return false;
+        }
+
+        String sql = "DELETE FROM users WHERE id = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setInt(1, userId);
+
+            int rows = statement.executeUpdate();
+
+            if (rows == 1) {
+
+                activityLogDao.logAction(
+                        adminId,
+                        "USER_DELETED",
+                        "Admin " + adminId +
+                                " deleted User " + userId
+                );
+
+                System.out.println(
+                        "User deletion successfully logged."
+                );
+
+                return true;
+            }
+
+            System.out.println("User ID not found.");
+            return false;
+
+        } catch (SQLException e) {
+            System.out.println(
+                    "Failed to delete user: " + e.getMessage()
+            );
+            return false;
+        }
     }
 }

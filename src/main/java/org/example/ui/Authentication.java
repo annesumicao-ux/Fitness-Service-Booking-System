@@ -1,7 +1,12 @@
+
 package org.example.ui;
 
 import org.example.dao.UserDao;
 import org.example.dao.ActivityLogDao;
+import org.example.dao.CustomerDao;
+import org.example.dao.BookingDao;
+import org.example.dao.FitnessServiceDao;
+
 import org.example.model.User;
 
 import java.util.Scanner;
@@ -35,7 +40,7 @@ public class Authentication {
             System.out.println("==================================");
             System.out.println("1. Register Account");
             System.out.println("2. Login");
-            System.out.println("0. Exit ");
+            System.out.println("0. Exit");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine().trim();
@@ -46,7 +51,7 @@ public class Authentication {
 
                 case "2" -> login();
 
-                case "3" -> {
+                case "0" -> {
                     running = false;
                     System.out.println("Application closed.");
                 }
@@ -99,23 +104,18 @@ public class Authentication {
             System.out.println("Role: " + role);
             System.out.println("Status: PENDING");
 
-            // Record registration activity
-            User registeredUser =
-                    userDao.findByUsername(username);
+            User registeredUser = userDao.findByUsername(username);
 
             if (registeredUser != null) {
-
                 recordActivity(
                         registeredUser.id(),
                         "REGISTER",
-                        "New account registered: "
-                                + username
+                        "New account registered: " + username
                                 + " with role " + role
                 );
             }
 
         } else {
-
             System.out.println(
                     "Registration failed. Username may already exist."
             );
@@ -136,11 +136,9 @@ public class Authentication {
         User user = userDao.login(username, password);
 
         if (user == null) {
-
             System.out.println(
                     "Login failed. Check your credentials and account status."
             );
-
             return;
         }
 
@@ -148,7 +146,6 @@ public class Authentication {
         System.out.println("Welcome, " + user.username() + "!");
         System.out.println("Role: " + user.roles());
 
-        // Record login activity
         recordActivity(
                 user.id(),
                 "LOGIN",
@@ -160,37 +157,47 @@ public class Authentication {
 
             case "ADMINISTRATOR" -> {
 
-                AdminMenu adminMenu =
-                        new AdminMenu(
-                                userDao,
-                                activityLogDao,
-                                scanner,
-                                user
-                        );
+                AdminMenu adminMenu = new AdminMenu(
+                        userDao,
+                        activityLogDao,
+                        scanner,
+                        user
+                );
+
                 adminMenu.start();
             }
 
             case "RECEPTIONIST" -> {
 
-                System.out.println(
-                        "Receptionist menu selected."
-                );
+                ReceptionistMenu receptionistMenu =
+                        new ReceptionistMenu(
+                                new CustomerDao(),
+                                new BookingDao(activityLogDao),
+                                new FitnessServiceDao(),
+                                activityLogDao,
+                                scanner,
+                                user
+                        );
+
+                receptionistMenu.start();
             }
 
             case "STAFF" -> {
 
-                System.out.println(
-                        "Staff menu selected."
+                StaffMenu staffMenu = new StaffMenu(
+                        new BookingDao(activityLogDao),
+                        new FitnessServiceDao(),
+                        activityLogDao,
+                        scanner,
+                        user
                 );
+
+                staffMenu.start();
             }
 
-            default -> {
-
-                System.out.println("Unknown role.");
-            }
+            default -> System.out.println("Unknown role.");
         }
 
-        // Record logout activity
         recordActivity(
                 user.id(),
                 "LOGOUT",
@@ -198,13 +205,9 @@ public class Authentication {
         );
 
         System.out.println("\nReturned to the main menu.");
-        System.out.println("Logged out successfully.");
-        System.out.println("Press Enter to continue.");
-
-        scanner.nextLine();
     }
 
-    // Record activity and handle database errors
+    // Record activity
     private void recordActivity(
             int userId,
             String actionType,
@@ -212,7 +215,6 @@ public class Authentication {
     ) {
 
         try {
-
             activityLogDao.logAction(
                     userId,
                     actionType,
@@ -220,7 +222,6 @@ public class Authentication {
             );
 
         } catch (SQLException e) {
-
             System.out.println(
                     "Activity logging failed: " + e.getMessage()
             );
