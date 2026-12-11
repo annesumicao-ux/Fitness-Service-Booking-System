@@ -9,6 +9,7 @@ import org.example.dao.SummaryReportDao;
 import org.example.model.User;
 import org.example.model.ActivityLog;
 import org.example.model.FitnessService;
+import org.example.util.InputHelper;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -37,7 +38,6 @@ public class AdminMenu {
         this.currentAdmin = currentAdmin;
     }
 
-    // MAIN ADMIN MENU
     public void start() {
 
         boolean running = true;
@@ -60,21 +60,13 @@ public class AdminMenu {
             int choice = readIntInput("Enter choice: ");
 
             switch (choice) {
-
                 case 1 -> displayUsers(userDao.getAllUsers());
-
                 case 2 -> displayUsers(userDao.getPendingUsers());
-
                 case 3 -> approveAccount();
-
                 case 4 -> updateUser();
-
                 case 5 -> auditLogMenu();
-
                 case 6 -> deleteUserAccount();
-
                 case 7 -> fitnessServiceMenu();
-
                 case 8 -> viewSummaryReport();
 
                 case 0 -> {
@@ -88,7 +80,6 @@ public class AdminMenu {
         }
     }
 
-    // DISPLAY USERS
     private void displayUsers(List<User> users) {
 
         System.out.println();
@@ -142,7 +133,6 @@ public class AdminMenu {
         return value;
     }
 
-    // APPROVE USER ACCOUNT
     private void approveAccount() {
 
         List<User> pendingUsers = userDao.getPendingUsers();
@@ -186,7 +176,6 @@ public class AdminMenu {
         }
     }
 
-    // UPDATE USER ROLE AND STATUS
     private void updateUser() {
 
         List<User> users = userDao.getAllUsers();
@@ -278,7 +267,6 @@ public class AdminMenu {
         displayUsers(userDao.getAllUsers());
     }
 
-    // DELETE USER ACCOUNT
     private void deleteUserAccount() {
 
         List<User> users = userDao.getAllUsers();
@@ -348,7 +336,6 @@ public class AdminMenu {
         }
     }
 
-    // FITNESS SERVICE MENU
     private void fitnessServiceMenu() {
 
         boolean running = true;
@@ -367,53 +354,35 @@ public class AdminMenu {
             int choice = readIntInput("Enter choice: ");
 
             switch (choice) {
-
                 case 1 -> addFitnessService();
-
                 case 2 -> viewFitnessServices();
-
                 case 3 -> updateFitnessService();
-
                 case 4 -> deleteFitnessService();
-
                 case 0 -> running = false;
-
                 default -> System.out.println("Invalid choice.");
             }
         }
     }
 
-    // ADD FITNESS SERVICE
     private void addFitnessService() {
 
         try {
 
             System.out.println("\n--- ADD FITNESS SERVICE ---");
 
-            System.out.print("Service Name: ");
-            String name = scanner.nextLine().trim();
-
-            if (name.isBlank()) {
-                System.out.println("Service name is required.");
-                return;
-            }
+            String name = InputHelper.readString(
+                    scanner, "Service Name: "
+            );
 
             System.out.print("Description: ");
             String description = scanner.nextLine().trim();
 
-            double price;
+            double price = InputHelper.readDouble(
+                    scanner, "Price: "
+            );
 
-            try {
-                System.out.print("Price: ");
-                price = Double.parseDouble(scanner.nextLine().trim());
-
-                if (!Double.isFinite(price) || price < 0) {
-                    System.out.println("Enter a valid non-negative price.");
-                    return;
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid price.");
+            if (price < 0) {
+                System.out.println("Price cannot be negative.");
                 return;
             }
 
@@ -433,7 +402,6 @@ public class AdminMenu {
         }
     }
 
-    // VIEW FITNESS SERVICES
     private void viewFitnessServices() {
 
         try {
@@ -446,7 +414,6 @@ public class AdminMenu {
         }
     }
 
-    // UPDATE FITNESS SERVICE
     private void updateFitnessService() {
 
         try {
@@ -483,30 +450,19 @@ public class AdminMenu {
                 return;
             }
 
-            System.out.print("New Service Name: ");
-            String name = scanner.nextLine().trim();
-
-            if (name.isBlank()) {
-                System.out.println("Service name is required.");
-                return;
-            }
+            String name = InputHelper.readString(
+                    scanner, "New Service Name: "
+            );
 
             System.out.print("New Description: ");
             String description = scanner.nextLine().trim();
 
-            double price;
+            double price = InputHelper.readDouble(
+                    scanner, "New Price: "
+            );
 
-            try {
-                System.out.print("New Price: ");
-                price = Double.parseDouble(scanner.nextLine().trim());
-
-                if (!Double.isFinite(price) || price < 0) {
-                    System.out.println("Enter a valid non-negative price.");
-                    return;
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid price.");
+            if (price < 0) {
+                System.out.println("Price cannot be negative.");
                 return;
             }
 
@@ -527,7 +483,6 @@ public class AdminMenu {
         }
     }
 
-    // DELETE FITNESS SERVICE
     private void deleteFitnessService() {
 
         try {
@@ -586,42 +541,22 @@ public class AdminMenu {
         }
     }
 
-    // SUMMARY REPORT
     private void viewSummaryReport() {
 
         try {
-
             summaryReportDao.displaySummaryReport();
 
         } catch (SQLException e) {
-
             System.out.println(
                     "Unable to generate summary report: " + e.getMessage()
             );
         }
     }
 
-    // INTEGER INPUT
     private int readIntInput(String prompt) {
-
-        while (true) {
-
-            System.out.print(prompt);
-
-            String input = scanner.nextLine().trim();
-
-            try {
-                return Integer.parseInt(input);
-
-            } catch (NumberFormatException e) {
-                System.out.println(
-                        "Invalid input. Please enter a whole number."
-                );
-            }
-        }
+        return InputHelper.readInt(scanner, prompt);
     }
 
-    // VALIDATE USER ROLE
     private String readValidRole() {
 
         while (true) {
@@ -631,18 +566,18 @@ public class AdminMenu {
             System.out.println("2. RECEPTIONIST");
             System.out.println("3. STAFF");
 
-            System.out.print("Enter new role (or 0 to cancel): ");
+            int choice = readIntInput(
+                    "Enter new role (or 0 to cancel): "
+            );
 
-            String input = scanner.nextLine().trim();
-
-            if (input.equals("0")) {
+            if (choice == 0) {
                 return null;
             }
 
-            String role = switch (input) {
-                case "1" -> "ADMINISTRATOR";
-                case "2" -> "RECEPTIONIST";
-                case "3" -> "STAFF";
+            String role = switch (choice) {
+                case 1 -> "ADMINISTRATOR";
+                case 2 -> "RECEPTIONIST";
+                case 3 -> "STAFF";
                 default -> null;
             };
 
@@ -654,7 +589,6 @@ public class AdminMenu {
         }
     }
 
-    // VALIDATE USER STATUS
     private String readValidStatus() {
 
         while (true) {
@@ -663,17 +597,17 @@ public class AdminMenu {
             System.out.println("1. APPROVED");
             System.out.println("2. PENDING");
 
-            System.out.print("Enter new status (or 0 to cancel): ");
+            int choice = readIntInput(
+                    "Enter new status (or 0 to cancel): "
+            );
 
-            String input = scanner.nextLine().trim();
-
-            if (input.equals("0")) {
+            if (choice == 0) {
                 return null;
             }
 
-            String status = switch (input) {
-                case "1" -> "APPROVED";
-                case "2" -> "PENDING";
+            String status = switch (choice) {
+                case 1 -> "APPROVED";
+                case 2 -> "PENDING";
                 default -> null;
             };
 
@@ -685,7 +619,7 @@ public class AdminMenu {
         }
     }
 
-    // AUDIT LOG MENU
+
     private void auditLogMenu() {
 
         boolean running = true;
@@ -703,21 +637,15 @@ public class AdminMenu {
             int choice = readIntInput("Enter choice: ");
 
             switch (choice) {
-
                 case 1 -> viewAllLogs();
-
                 case 2 -> filterLogsByUserId();
-
                 case 3 -> clearHistoricalLogs();
-
                 case 0 -> running = false;
-
                 default -> System.out.println("Invalid choice.");
             }
         }
     }
 
-    // VIEW ALL LOGS
     private void viewAllLogs() {
 
         try {
@@ -733,7 +661,6 @@ public class AdminMenu {
         }
     }
 
-    // FILTER LOGS BY USER ID
     private void filterLogsByUserId() {
 
         int userId = readIntInput(
@@ -768,7 +695,6 @@ public class AdminMenu {
         }
     }
 
-    // DISPLAY LOGS
     private void displayLogs(List<ActivityLog> logs) {
 
         if (logs.isEmpty()) {
@@ -807,7 +733,6 @@ public class AdminMenu {
         System.out.println(border);
     }
 
-    // CLEAR HISTORICAL ACTIVITY LOGS
     private void clearHistoricalLogs() {
 
         System.out.print(

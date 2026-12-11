@@ -9,6 +9,7 @@ import org.example.model.Customer;
 import org.example.model.FitnessService;
 import org.example.model.Booking;
 import org.example.model.User;
+import org.example.util.InputHelper;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -62,9 +63,8 @@ public class ReceptionistMenu {
             System.out.println("9. Update Booking Status");
             System.out.println("0. Logout");
             System.out.println("================================");
-            System.out.print("Enter choice: ");
 
-            int choice = readInt();
+            int choice = readInt("Enter choice: ");
 
             switch (choice) {
                 case 1 -> addCustomer();
@@ -76,10 +76,12 @@ public class ReceptionistMenu {
                 case 7 -> createBooking();
                 case 8 -> viewBookings();
                 case 9 -> updateBookingStatus();
+
                 case 0 -> {
                     System.out.println("Logging out...");
                     running = false;
                 }
+
                 default -> System.out.println("Invalid choice.");
             }
         }
@@ -91,19 +93,17 @@ public class ReceptionistMenu {
         try {
             System.out.println("\n--- ADD CUSTOMER ---");
 
-            System.out.print("Customer Name: ");
-            String name = scanner.nextLine().trim();
+            String name = InputHelper.readString(
+                    scanner, "Customer Name: "
+            );
 
-            System.out.print("Contact Number: ");
-            String contact = scanner.nextLine().trim();
+            String contact = InputHelper.readString(
+                    scanner, "Contact Number: "
+            );
 
-            System.out.print("Email: ");
-            String email = scanner.nextLine().trim();
-
-            if (name.isEmpty() || contact.isEmpty() || email.isEmpty()) {
-                System.out.println("All fields are required.");
-                return;
-            }
+            String email = InputHelper.readString(
+                    scanner, "Email: "
+            );
 
             int id = customerDao.addCustomer(name, contact, email);
 
@@ -120,7 +120,6 @@ public class ReceptionistMenu {
         }
     }
 
-    // View customers
     private void viewCustomers() {
 
         try {
@@ -147,12 +146,10 @@ public class ReceptionistMenu {
         }
     }
 
-    // Search customer
     private void searchCustomer() {
 
         try {
-            System.out.print("Enter Customer ID: ");
-            int id = readInt();
+            int id = readInt("Enter Customer ID: ");
 
             Customer customer = customerDao.getCustomerById(id);
 
@@ -171,12 +168,10 @@ public class ReceptionistMenu {
         }
     }
 
-    // Update customer
     private void updateCustomer() {
 
         try {
-            System.out.print("Enter Customer ID: ");
-            int id = readInt();
+            int id = readInt("Enter Customer ID: ");
 
             Customer existing = customerDao.getCustomerById(id);
 
@@ -185,19 +180,19 @@ public class ReceptionistMenu {
                 return;
             }
 
-            System.out.print("New Customer Name: ");
-            String name = scanner.nextLine().trim();
+            System.out.println("\n--- UPDATE CUSTOMER ---");
 
-            System.out.print("New Contact Number: ");
-            String contact = scanner.nextLine().trim();
+            String name = InputHelper.readString(
+                    scanner, "New Customer Name: "
+            );
 
-            System.out.print("New Email: ");
-            String email = scanner.nextLine().trim();
+            String contact = InputHelper.readString(
+                    scanner, "New Contact Number: "
+            );
 
-            if (name.isEmpty() || contact.isEmpty() || email.isEmpty()) {
-                System.out.println("All fields are required.");
-                return;
-            }
+            String email = InputHelper.readString(
+                    scanner, "New Email: "
+            );
 
             boolean updated = customerDao.updateCustomer(
                     id, name, contact, email
@@ -210,6 +205,7 @@ public class ReceptionistMenu {
                         "CUSTOMER_UPDATED",
                         "Updated customer ID: " + id
                 );
+
             } else {
                 System.out.println("Customer update failed.");
             }
@@ -219,12 +215,10 @@ public class ReceptionistMenu {
         }
     }
 
-    // Delete customer
     private void deleteCustomer() {
 
         try {
-            System.out.print("Enter Customer ID: ");
-            int id = readInt();
+            int id = readInt("Enter Customer ID: ");
 
             Customer existing = customerDao.getCustomerById(id);
 
@@ -237,8 +231,9 @@ public class ReceptionistMenu {
                     "Warning: Deleting this customer may also delete related bookings."
             );
 
-            System.out.print("Are you sure you want to delete? (Y/N): ");
-            String confirm = scanner.nextLine().trim();
+            String confirm = InputHelper.readString(
+                    scanner, "Are you sure you want to delete? (Y/N): "
+            );
 
             if (!confirm.equalsIgnoreCase("Y")) {
                 System.out.println("Deletion cancelled.");
@@ -254,6 +249,7 @@ public class ReceptionistMenu {
                         "CUSTOMER_DELETED",
                         "Deleted customer ID: " + id
                 );
+
             } else {
                 System.out.println("Customer deletion failed.");
             }
@@ -263,7 +259,6 @@ public class ReceptionistMenu {
         }
     }
 
-    // View fitness services
     private void viewServices() {
 
         try {
@@ -291,14 +286,12 @@ public class ReceptionistMenu {
         }
     }
 
-    // Create booking
     private void createBooking() {
 
         try {
             System.out.println("\n--- CREATE BOOKING ---");
 
-            System.out.print("Customer ID: ");
-            int customerId = readInt();
+            int customerId = readInt("Customer ID: ");
 
             Customer customer = customerDao.getCustomerById(customerId);
 
@@ -307,8 +300,7 @@ public class ReceptionistMenu {
                 return;
             }
 
-            System.out.print("Fitness Service ID: ");
-            int serviceId = readInt();
+            int serviceId = readInt("Fitness Service ID: ");
 
             List<FitnessService> services =
                     fitnessServiceDao.getAllServices();
@@ -321,15 +313,18 @@ public class ReceptionistMenu {
                 return;
             }
 
-            System.out.print("Booking Date (YYYY-MM-DD): ");
-            String date = scanner.nextLine().trim();
+            String date = InputHelper.readString(
+                    scanner, "Booking Date (YYYY-MM-DD): "
+            );
 
-            System.out.print("Booking Time (HH:MM): ");
-            String time = scanner.nextLine().trim();
+            String time = InputHelper.readString(
+                    scanner, "Booking Time (HH:MM): "
+            );
 
             try {
                 LocalDate.parse(date);
                 LocalTime.parse(time);
+
             } catch (DateTimeParseException e) {
                 System.out.println(
                         "Invalid date or time. Use YYYY-MM-DD and HH:MM."
@@ -387,14 +382,12 @@ public class ReceptionistMenu {
     private void updateBookingStatus() {
 
         try {
-            System.out.print("Enter Booking ID: ");
-            int bookingId = readInt();
+            int bookingId = readInt("Enter Booking ID: ");
 
-            System.out.print(
+            String status = InputHelper.readString(
+                    scanner,
                     "New Status (PENDING/CONFIRMED/CANCELLED/COMPLETED): "
-            );
-
-            String status = scanner.nextLine().trim().toUpperCase();
+            ).toUpperCase();
 
             if (!List.of(
                     "PENDING",
@@ -433,20 +426,14 @@ public class ReceptionistMenu {
                     action,
                     description
             );
+
         } catch (SQLException e) {
             System.out.println("Activity log error: " + e.getMessage());
         }
     }
 
-    // Read integer safely
-    private int readInt() {
-
-        while (true) {
-            try {
-                return Integer.parseInt(scanner.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.print("Please enter a valid number: ");
-            }
-        }
+    // Read integer using InputHelper
+    private int readInt(String prompt) {
+        return InputHelper.readInt(scanner, prompt);
     }
 }

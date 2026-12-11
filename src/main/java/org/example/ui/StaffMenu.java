@@ -7,6 +7,7 @@ import org.example.dao.ActivityLogDao;
 import org.example.model.Booking;
 import org.example.model.FitnessService;
 import org.example.model.User;
+import org.example.util.InputHelper;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -46,20 +47,21 @@ public class StaffMenu {
             System.out.println("3. View Fitness Services");
             System.out.println("0. Logout");
             System.out.println("==================================");
-            System.out.print("Choose an option: ");
 
-            String choice = scanner.nextLine().trim();
+            int choice = InputHelper.readInt(
+                    scanner, "Choose an option: "
+            );
 
             try {
                 switch (choice) {
 
-                    case "1" -> viewBookings();
+                    case 1 -> viewBookings();
 
-                    case "2" -> updateBookingStatus();
+                    case 2 -> updateBookingStatus();
 
-                    case "3" -> viewFitnessServices();
+                    case 3 -> viewFitnessServices();
 
-                    case "0" -> {
+                    case 0 -> {
                         running = false;
                         System.out.println("Logged out successfully.");
                     }
@@ -117,8 +119,9 @@ public class StaffMenu {
             );
         }
 
-        System.out.print("\nEnter Booking ID: ");
-        int bookingId = readInt();
+        int bookingId = InputHelper.readInt(
+                scanner, "\nEnter Booking ID: "
+        );
 
         if (bookingId <= 0) {
             System.out.println("Invalid Booking ID.");
@@ -133,24 +136,26 @@ public class StaffMenu {
             return;
         }
 
-        System.out.println("\n1. PENDING");
+        System.out.println("\n--- SELECT NEW STATUS ---");
+        System.out.println("1. PENDING");
         System.out.println("2. CONFIRMED");
         System.out.println("3. COMPLETED");
         System.out.println("4. CANCELLED");
-        System.out.print("Choose new status: ");
 
-        String choice = scanner.nextLine().trim();
+        int choice = InputHelper.readInt(
+                scanner, "Choose new status: "
+        );
 
         String status = switch (choice) {
-            case "1" -> "PENDING";
-            case "2" -> "CONFIRMED";
-            case "3" -> "COMPLETED";
-            case "4" -> "CANCELLED";
+            case 1 -> "PENDING";
+            case 2 -> "CONFIRMED";
+            case 3 -> "COMPLETED";
+            case 4 -> "CANCELLED";
             default -> null;
         };
 
         if (status == null) {
-            System.out.println("Invalid status.");
+            System.out.println("Invalid status choice.");
             return;
         }
 
@@ -187,18 +192,6 @@ public class StaffMenu {
             System.out.println("Name: " + service.serviceName());
             System.out.println("Description: " + service.description());
             System.out.println("Price: " + service.price());
-        }
-    }
-
-    // Read integer safely
-    private int readInt() {
-
-        while (true) {
-            try {
-                return Integer.parseInt(scanner.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.print("Please enter a valid number: ");
-            }
         }
     }
 }
